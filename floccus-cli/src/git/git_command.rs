@@ -105,7 +105,7 @@ pub fn git_fetch<'a>(
     // Always fetch all tags.
     // Perform a download and also update tips
     fetch_opts.download_tags(git2::AutotagOption::All);
-    debug!("Fetching {} for repo", remote.name().unwrap());
+    debug!("Fetching {:?} for repo", remote.name().unwrap());
     remote.fetch(refs, Some(&mut fetch_opts), None)?;
 
     // If there are local objects (we got a thin pack), then tell the user
@@ -138,13 +138,10 @@ fn fast_forward(
     lb: &mut git2::Reference,
     rc: &git2::AnnotatedCommit,
 ) -> Result<(), git2::Error> {
-    let name = match lb.name() {
-        Some(s) => s.to_string(),
-        None => String::from_utf8_lossy(lb.name_bytes()).to_string(),
-    };
-    let msg = format!("Fast-Forward: Setting {} to id: {}", name, rc.id());
+    let msg = format!("Fast-Forward: Setting to id: {}", rc.id());
     info!("{}", msg);
     lb.set_target(rc.id(), &msg)?;
+    let name = lb.name()?;
     repo.set_head(&name)?;
     repo.checkout_head(Some(
         git2::build::CheckoutBuilder::default()
